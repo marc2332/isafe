@@ -5,6 +5,7 @@ import { Transaction } from "@iota/iota-sdk/transactions";
 import { fromBase64 } from "@iota/iota-sdk/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTxServiceClientContext } from "@/contexts";
+import { MoveAuthenticatorBuilder, MoveSigner } from "@iota/iota-sdk/keypairs/move-authenticator";
 
 interface ExecuteTransactionDialogProps {
   transactionDigest: string;
@@ -78,17 +79,17 @@ export function ExecuteTransactionDialog({
           throw new Error("Transaction sender not found");
         }
 
-        // TODO: The signature we can craft ourselves if we have support for the new auth variant in the SDK
-        // instead we fetch it from the tx-service now as that can provide the correct signature
-        const sigData = await txServiceClient.deriveAuthSignature(tx.sender);
-        const sig = sigData.signature;
+        const moveBuilder = new MoveAuthenticatorBuilder(tx.sender);
+        const moveSigner = new MoveSigner(await moveBuilder.finish(client));
 
-        if (!sig) {
+        const signature = await moveSigner.getSignature();
+
+        if (!signature) {
           throw new Error("Transaction signature not found");
         }
 
         setTxBytes(bytes);
-        setSignature(sig);
+        setSignature(signature);
 
         // Automatically run simulation
         await runSimulation(bytes);

@@ -37,20 +37,6 @@ export class TxServiceClient {
     return response.json();
   }
 
-  async deriveAuthSignature(address: string): Promise<DeriveAuthSignatureResponse> {
-    const response = await fetch(
-      `${this.baseUrl}/derive_auth_signature/${address}`
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch move authenticator signature field: ${response.statusText}`
-      );
-    }
-
-    return response.json();
-  }
-
   async healthCheck(): Promise<void> {
     const response = await fetch(`${this.baseUrl}/health`);
 
@@ -70,8 +56,4 @@ export type TransactionDetailsResponse = {
 export type AddTransactionResponse = {
   digest: string;
   added_at: number;
-};
-
-export type DeriveAuthSignatureResponse = {
-  signature: string;
 };
